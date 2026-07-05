@@ -3,6 +3,8 @@ import './App.css'
 import Otp from './components/Otp'
 import ToastContainer from './components/ToastContainer'
 import Stepper from './components/Stepper'
+import StarRating
+ from './components/StarRating'
 function App() { 
 
   const steps = [
@@ -32,7 +34,8 @@ function App() {
     <>
       {/* <Otp /> */}
       {/* <ToastContainer />   */}
-      <Stepper steps={steps} />
+      {/* <Stepper steps={steps} /> */}
+      <StarRating rating={9} /> 
     </>
   )
 }
