@@ -1,0 +1,618 @@
+================================================================================
+          LEETCODE CONSTRAINTS — HOW TO READ THEM AND HOW TO USE THEM
+================================================================================
+
+Every LeetCode (or interview) problem has a "Constraints" box.
+It is NOT extra text. It is a HINT about:
+
+  1. Which algorithm is fast enough
+  2. Which edge cases you MUST handle
+  3. Whether extra memory is allowed
+  4. Whether numbers can overflow
+  5. Whether brute force will Time Limit Exceeded (TLE)
+
+If you ignore constraints, you may write a correct-looking solution that
+fails on large inputs, or you may over-optimize a tiny problem.
+
+
+================================================================================
+    1. WHAT ARE CONSTRAINTS?
+================================================================================
+
+Constraints tell you the RANGE of every input.
+
+Example (Two Sum):
+
+  2 <= nums.length <= 10^4
+  -10^9 <= nums[i] <= 10^9
+  -10^9 <= target <= 10^9
+  Only one valid answer exists.
+
+Read this as:
+
+  nums.length   → array size n is between 2 and 10,000
+  nums[i]       → each number can be as small as -1e9, as large as 1e9
+  target        → same range
+  extra note    → you do not need to handle "no answer" or "multiple answers"
+
+Three kinds of information live here:
+
+  A) SIZE constraints     — how big is n, m, k, string length, matrix rows
+  B) VALUE constraints    — min/max of nums[i], characters, weights, etc.
+  C) PROBLEM guarantees   — unique answer, already sorted, no duplicates, etc.
+
+
+================================================================================
+    2. THE GOLDEN RULE: 10^8 OPERATIONS PER SECOND
+================================================================================
+
+In interviews and on LeetCode (Python/Java/C++), assume:
+
+    A program can do about 10^8 (100 million) simple operations in 1 second.
+
+LeetCode time limit is usually ~1 to 2 seconds.
+So your solution is safe if:
+
+    total operations  ≈  10^7  to  10^8   (comfortably under 1 second)
+
+If operations go to 10^9 or more → likely TLE.
+
+HOW TO ESTIMATE OPERATIONS
+  If n = 10^5 and you write nested loops → n * n = 10^10 operations → TLE
+  If n = 10^5 and you write one loop    → n     = 10^5  operations → OK
+
+
+================================================================================
+    3. THE COMPLEXITY CHEAT SHEET (MOST IMPORTANT TABLE)
+================================================================================
+
+Look at the MAXIMUM of n (array length / string length / number of nodes).
+Pick an algorithm whose time complexity stays under ~10^8 operations.
+
+  n (max size)     Safe time complexity     Typical approach
+  ─────────────    ─────────────────────    ──────────────────────────────
+  n <= 10          O(n!), O(n^6)            brute force, permutations
+  n <= 20          O(2^n), O(n * 2^n)       backtracking, bitmasks, DP on subsets
+  n <= 100         O(n^3), O(n^4)           Floyd, 3 nested loops, some DP
+  n <= 500         O(n^3)                   3 nested loops (tight)
+  n <= 2,000       O(n^2)                   nested loops, DP n^2
+  n <= 10^4        O(n^2) tight, O(n log n) two pointers, sort, hashmap
+  n <= 10^5        O(n) or O(n log n)       two pointers, hash, binary search,
+                                            sorting, sliding window, heap
+  n <= 10^6        O(n) or O(n log n)       linear scan, prefix, two pointers
+  n <= 10^7+       O(n) only                cannot even sort sometimes
+  n <= 10^18       O(log n) or O(1)         math, binary search on answer
+                                            (you CANNOT loop from 1 to n)
+
+HOW TO USE THIS AT A PROBLEM
+
+  Step 1: Find the largest n in Constraints.
+  Step 2: Match it to the table above.
+  Step 3: Reject any idea that is slower than that bound.
+  Step 4: Among remaining ideas, pick the simplest one that fits.
+
+Example:
+  Constraint: 1 <= n <= 10^5
+  Idea A: nested loop O(n^2) → 10^10 ops → REJECT
+  Idea B: sort + two pointers O(n log n) → ~10^5 * 17 → ACCEPT
+  Idea C: hashmap one pass O(n) → ACCEPT (even better)
+
+
+================================================================================
+    4. HOW TO CONVERT n INTO "WILL THIS PASS?"
+================================================================================
+
+Formula:
+
+    operations ≈ n^k   or   n * log n   or   2^n   etc.
+
+Then compare to 10^8.
+
+QUICK MATH (you should memorize these)
+
+  n        n log n (log ≈ 20)    n^2         n^3         2^n
+  10       200                   100         1,000       1,024
+  20       400                   400         8,000       1 million
+  100      700                   10,000      1 million   huge (TLE)
+  500      4,500                 250,000     125 million borderline
+  1,000    10,000                1 million   1 billion   TLE
+  10^4     1.4 * 10^5            10^8        TLE         TLE
+  10^5     1.7 * 10^6            10^10 TLE   TLE         TLE
+  10^6     2 * 10^7              TLE         TLE         TLE
+  10^9     cannot loop n times   TLE         TLE         TLE
+
+Python is slower than C++. Be extra careful:
+  - O(n^2) with n = 10^4 is OK in C++, sometimes tight in Python
+  - O(n log n) with n = 10^5 is always fine
+  - nested loops in Python with n = 5000+ can TLE even if math says "maybe"
+
+Rule of thumb for Python on LeetCode:
+  Prefer O(n) or O(n log n) whenever n >= 10^4.
+
+
+================================================================================
+    5. SIZE CONSTRAINTS — WHAT EACH NUMBER MEANS
+================================================================================
+
+These are the most common LeetCode size lines.
+
+  1 <= n <= 100
+      Tiny. Brute force, 3 nested loops, recursion without memo may pass.
+      Interviewer still wants a clean solution, but TLE is unlikely.
+
+  1 <= n <= 1000
+      Nested loops O(n^2) are safe. O(n^3) is risky.
+
+  1 <= n <= 10^4     (10,000)
+      O(n^2) is the borderline. In Python, try to avoid O(n^2).
+      Two pointers / hash map / sort usually expected.
+
+  1 <= n <= 10^5     (100,000)
+      THE MOST COMMON interview constraint.
+      Nested loops will TLE. You MUST use:
+        two pointers, sliding window, hashmap, sorting, binary search,
+        heap, prefix sums, or linear DP.
+
+  1 <= n <= 10^6
+      Must be linear or n log n. No extra log factors from heavy Python
+      operations inside the loop if you can avoid them.
+
+  1 <= n <= 10^9 or 10^18
+      You cannot write `for i in range(n)`.
+      Answer is math / binary search on the answer / closed formula.
+
+MULTIPLE SIZE VARIABLES
+
+  Sometimes you have n AND m:
+
+    1 <= n <= 10^5
+    1 <= m <= 10^5
+
+  Then O(n * m) = 10^10 → TLE.
+  You need O(n + m) or O((n + m) log (n + m)).
+
+  Matrix:
+
+    1 <= rows, cols <= 200
+    n = rows * cols = 40,000
+    O(rows * cols) is OK
+    O((rows * cols)^2) may TLE
+
+Always convert a matrix into "total cells" before choosing complexity.
+
+
+================================================================================
+    6. VALUE CONSTRAINTS — WHAT nums[i] TELLS YOU
+================================================================================
+
+Size n tells you TIME. Value range tells you:
+
+  - integer overflow
+  - whether counting/hash by value is possible
+  - negative numbers / zeros
+  - character set
+
+A) INTEGER RANGE AND OVERFLOW
+
+  -100 <= nums[i] <= 100
+      Tiny values. Counting sort / frequency array of size 201 is possible.
+
+  -10^4 <= nums[i] <= 10^4
+      Frequency array of size ~20,001 still OK.
+
+  -10^9 <= nums[i] <= 10^9
+      Values are huge. Do NOT make an array indexed by nums[i].
+      Use a hashmap. In languages like C++/Java, n * nums[i] can overflow
+      32-bit int. Use 64-bit (long). Python ints do not overflow.
+
+  0 <= nums[i] <= 10^9
+      Non-negative. Useful for prefix sums, sliding window on positives.
+
+  1 <= nums[i]
+      Strictly positive. No zeros. Some products / divisions are safe.
+
+B) WHEN VALUE RANGE SUGGESTS AN ALGORITHM
+
+  If values are small (like 0..100 or 0..10^4) AND n is large:
+      counting sort, frequency array, bucket ideas may beat sorting.
+
+  If values are huge (10^9) AND n is large:
+      cannot index by value; must hash or sort.
+
+C) NEGATIVES CHANGE THE ALGORITHM
+
+  Sliding window "max sum of size k" works with negatives.
+  Sliding window "smallest subarray with sum >= target" usually needs
+  ALL POSITIVE numbers. Check:
+
+    1 <= nums[i]     → positives → sliding window OK
+    -10^4 <= nums[i] → negatives exist → prefix + hashmap / other method
+
+D) CHARACTERS / STRINGS
+
+  s consists of lowercase English letters
+      alphabet size 26 → frequency array of 26, not a hashmap.
+
+  s consists of ASCII / any characters
+      use hashmap, or array of 128 / 256.
+
+  1 <= s.length <= 10^5
+      cannot do O(n^2) string slicing carelessly in Python
+      (s[i:j] copies and can become O(n^2) extra time).
+
+
+================================================================================
+    7. PROBLEM GUARANTEES (THE "HIDDEN HINTS")
+================================================================================
+
+LeetCode often adds sentences that shrink the problem.
+
+  "It is guaranteed that there is exactly one solution."
+      Do not write extra code for "not found". Return as soon as found.
+
+  "The input array is sorted in non-decreasing order."
+      Huge hint: two pointers or binary search. Hashmap still works but
+      two pointers is the intended O(1) extra space solution.
+
+  "You must solve it in-place and use O(1) extra space."
+      Cannot create a new array of size n. Two pointers / swaps.
+
+  "Follow up: Can you do it in O(n) time and O(1) space?"
+      Your first solution can be O(n log n) or O(n) extra space.
+      The follow-up is the optimal one they really want.
+
+  "All numbers are unique."
+      No duplicate handling needed.
+
+  "nums contains duplicates."
+      You MUST skip duplicates (3Sum) or define how ties work.
+
+  "1 <= k <= n"
+      k is never 0, never larger than n. Skip those edge checks, or
+      still write them if you want defensive code.
+
+These guarantees are free information. Use them. Do not fight them.
+
+
+================================================================================
+    8. EDGE CASES HIDDEN INSIDE CONSTRAINTS
+================================================================================
+
+The MIN side of a constraint is as important as the MAX side.
+
+  1 <= n
+      n is never 0. Empty array will not appear.
+      BUT: if it says 0 <= n, empty input IS a test case.
+
+  0 <= n <= 10^5
+      Must handle empty array / empty string.
+
+  n == 1 is allowed
+      Single element: palindrome is True, reverse is itself,
+      two-sum of one element is impossible (unless constraint says n >= 2).
+
+  nums[i] can be 0
+      Division by zero, product of array, move zeroes.
+
+  nums[i] can be negative
+      Max subarray, two sum, sliding window assumptions break.
+
+  lowercase vs mixed case
+      Need .lower() or ignore case.
+
+HOW TO EXTRACT EDGE CASES FROM CONSTRAINTS (checklist)
+
+  [ ] smallest n (0 or 1)
+  [ ] largest n (performance test)
+  [ ] smallest value (negative, zero)
+  [ ] largest value (overflow)
+  [ ] all equal elements
+  [ ] already sorted / reverse sorted
+  [ ] duplicates if allowed
+  [ ] empty string / only punctuation (Valid Palindrome)
+  [ ] single character
+  [ ] k = 1 and k = n for window problems
+
+Write 2–3 of these as tests before submitting.
+
+
+================================================================================
+    9. SPACE CONSTRAINTS
+================================================================================
+
+Sometimes LeetCode writes:
+
+  Follow up: O(1) extra space
+  Follow up: Do it in-place
+
+Meaning of space:
+
+  O(1) extra space
+      A few variables only. Output array (if required) usually does not count.
+      Recursion depth of n is O(n) space — that is NOT O(1).
+
+  O(n) extra space
+      Hashmap, extra array, recursion stack of depth n — all OK.
+
+  In-place
+      Modify the given list. Reverse String is a classic example:
+      you are given a character array and must reverse it without a copy.
+
+HOW CONSTRAINTS GUIDE SPACE
+
+  n = 10^5 and you build a 2D DP of n * n:
+      10^10 cells → Memory Limit Exceeded (MLE), not just TLE.
+
+  n = 10^5, values up to 10^9, you allocate array of size 10^9:
+      MLE. Use hashmap.
+
+  n = 10^5, values from 0 to 1000, frequency[1001] is tiny and perfect.
+
+
+================================================================================
+    10. WORKED EXAMPLES (FROM PROBLEMS YOU ARE STUDYING)
+================================================================================
+
+──────────────────────────────────────────────────────────────────────────────
+EXAMPLE A — Reverse String
+──────────────────────────────────────────────────────────────────────────────
+
+Typical constraints:
+
+  1 <= s.length <= 10^5
+  s[i] is a printable ascii character
+  You must do this by modifying the input array in-place with O(1) extra memory.
+
+What this tells you:
+
+  n max = 10^5
+      O(n) is required. Building a reversed copy is O(n) time AND O(n) space.
+      The space follow-up forbids the extra array.
+
+  in-place + O(1)
+      Two pointers from both ends, swap, move inward.
+      That is why the optimized solution is two pointers, not a new list.
+
+  1 <= s.length
+      Empty array is not a test. Single char is possible (loop never runs).
+
+──────────────────────────────────────────────────────────────────────────────
+EXAMPLE B — Valid Palindrome
+──────────────────────────────────────────────────────────────────────────────
+
+Typical constraints:
+
+  1 <= s.length <= 2 * 10^5
+  s consists only of printable ASCII characters
+
+What this tells you:
+
+  n max = 200,000
+      O(n^2) is dead. You need one or two linear passes.
+
+  Brute force: clean string + reverse
+      Time O(n), space O(n) — PASSES time, uses extra memory.
+
+  Two pointers: skip non-alnum, compare from both ends
+      Time O(n), space O(1) — better, matches "large n" well.
+
+  printable ASCII
+      letters, digits, punctuation, spaces all appear.
+      You MUST skip non-alphanumeric, not assume only letters.
+
+  1 <= s.length
+      empty not given, but " " (only space) can appear after cleaning → empty
+      cleaned string → True. That is a famous edge case.
+
+──────────────────────────────────────────────────────────────────────────────
+EXAMPLE C — Two Sum
+──────────────────────────────────────────────────────────────────────────────
+
+Typical constraints:
+
+  2 <= nums.length <= 10^4
+  -10^9 <= nums[i] <= 10^9
+  -10^9 <= target <= 10^9
+  Only one valid answer exists.
+
+What this tells you:
+
+  n max = 10,000
+      O(n^2) nested loops MAY pass (10^8 ops), but is slow style.
+      Hashmap O(n) is the intended solution if array is unsorted.
+
+  values ±10^9
+      Cannot make a huge index array. Hashmap is correct.
+      In C++/Java, use long if you add numbers.
+
+  n >= 2 and one answer
+      No empty, no "not found" branch required.
+
+──────────────────────────────────────────────────────────────────────────────
+EXAMPLE D — 3Sum
+──────────────────────────────────────────────────────────────────────────────
+
+Typical constraints:
+
+  3 <= n <= 3000
+  -10^5 <= nums[i] <= 10^5
+
+What this tells you:
+
+  n = 3000
+      O(n^3) = 27 billion → TLE.
+      O(n^2) = 9 million → OK.
+      So: sort + fix one index + two pointers = O(n^2). That is why 3Sum
+      uses two pointers, not three nested loops.
+
+  negatives allowed
+      Sorting is needed so two pointers can move correctly.
+
+──────────────────────────────────────────────────────────────────────────────
+EXAMPLE E — Container With Most Water
+──────────────────────────────────────────────────────────────────────────────
+
+Typical constraints:
+
+  n == height.length
+  2 <= n <= 10^5
+  0 <= height[i] <= 10^4
+
+What this tells you:
+
+  n = 10^5 → O(n^2) TLE. Must be O(n). Opposite-end two pointers.
+  height can be 0 → width * 0 = 0 is a valid area, do not crash.
+  n >= 2 → at least two lines.
+
+──────────────────────────────────────────────────────────────────────────────
+EXAMPLE F — When n is huge (binary search on answer)
+──────────────────────────────────────────────────────────────────────────────
+
+  1 <= n <= 10^9
+  You need the smallest speed to eat all bananas in h hours.
+
+  You cannot simulate hour by hour up to n in a naive way if that becomes
+  too large. Search the answer space with binary search: O(n log(max_value)).
+
+
+================================================================================
+    11. STEP-BY-STEP METHOD (USE THIS ON EVERY NEW PROBLEM)
+================================================================================
+
+When you open a LeetCode problem, do this BEFORE coding:
+
+  1. Read the problem and one example (understand WHAT to return).
+
+  2. Jump to Constraints. Write down:
+       n_max = ?
+       value range = ?
+       extra guarantees = ?
+
+  3. Decide TIME BUDGET from the cheat sheet:
+       n_max = 10^5  →  I need O(n) or O(n log n)
+       n_max = 100   →  even O(n^3) is fine
+
+  4. Cross out illegal ideas:
+       "I could check every pair" → if n=10^5, delete this idea.
+
+  5. Pick the PATTERN that fits remaining complexity:
+       sorted + pair           → two pointers
+       subarray + condition    → sliding window
+       lookup while scanning   → hashmap
+       search a threshold      → binary search
+       all combinations n<=20  → backtracking / bitmask
+
+  6. List EDGE CASES from min constraints:
+       n=0/1, negatives, zeros, duplicates, empty after cleaning
+
+  7. Check SPACE:
+       If follow-up says O(1), do not allocate O(n).
+
+  8. Only now write code.
+
+This order saves you from coding a nested loop for 10 minutes and then
+watching it TLE.
+
+
+================================================================================
+    12. COMMON MISTAKES
+================================================================================
+
+  1. Looking at examples only, never constraints.
+     Examples are tiny (n=5). Hidden tests use n_max.
+
+  2. Thinking "my code is correct so it should pass".
+     Correct + too slow = TLE. Constraints decide speed, not just correctness.
+
+  3. Using O(n^2) because n=10^4 "looks small".
+     10,000 * 10,000 = 100 million. Borderline, especially in Python.
+
+  4. Allocating array of size max(nums[i]) when values are 10^9.
+     That is Memory Limit Exceeded.
+
+  5. Ignoring "sorted" or "in-place" guarantees.
+     You invent a harder solution than they wanted.
+
+  6. Forgetting negatives when using sliding window on sums.
+
+  7. In Python, doing s[l:r+1] inside a loop when n=10^5.
+     Each slice copies. Can become O(n^2).
+
+  8. Recursing n=10^5 times without memo / iteration.
+     Recursion depth error + O(n) stack space.
+
+  9. Using 32-bit int in Java/C++ when product/sum of ±10^9 values.
+     Overflow → wrong answer, not TLE.
+
+  10. Treating "1 <= n" as if empty input still happens.
+      Or the opposite: treating "0 <= n" as if empty never happens.
+
+
+================================================================================
+    13. INTERVIEW VERSION (THEY MAY NOT WRITE CONSTRAINTS)
+================================================================================
+
+If the interviewer does not give constraints, ASK:
+
+  "What is the maximum size of the array?"
+  "Can values be negative or zero?"
+  "Is the array sorted?"
+  "Is extra memory allowed, or must it be in-place?"
+  "Should I optimize for time or for memory?"
+
+Then say your plan out loud using the same table:
+
+  "If n can be 10^5, nested loops will be too slow, so I will use
+   two pointers after sorting, which is O(n log n)."
+
+Asking this looks strong, not weak. Constraints are part of the problem.
+
+
+================================================================================
+    14. QUICK REFERENCE CARD (MEMORIZE THIS)
+================================================================================
+
+  n <= 20                 backtracking / 2^n
+  n <= 100                O(n^3) OK
+  n <= 10^3               O(n^2) OK
+  n <= 10^4               O(n^2) tight (avoid in Python if possible)
+  n <= 10^5 or 10^6       O(n) or O(n log n) ONLY
+  n <= 10^9 / 10^18       O(log n) or O(1) math — no loop over n
+
+  values tiny (0..1000)   frequency array possible
+  values huge (±10^9)     hashmap / sort, watch overflow
+  all positive            sliding window on sums is valid
+  has negatives           sliding window on sums often invalid
+  sorted input            two pointers or binary search
+  in-place O(1)           two pointers / swaps, no extra array
+  unique answer           skip "not found" handling
+
+  ~10^8 operations / second  ← the number that decides TLE vs AC
+
+
+================================================================================
+    15. TINY PRACTICE (DO THIS ON THE NEXT 5 PROBLEMS)
+================================================================================
+
+Before writing code, fill this 4-line stamp in a comment:
+
+  n_max        : ______
+  time I need  : ______          (from the table)
+  rejected     : ______          (e.g. nested loops)
+  edge cases   : ______          (from min values)
+
+Example stamp for Reverse String:
+
+  n_max        : 10^5
+  time I need  : O(n)
+  rejected     : nothing for time; extra array rejected for SPACE
+  edge cases   : n=1 (single char), already palindrome
+
+If you do this five times, constraints stop being "random numbers"
+and start being the first tool you use to choose the pattern.
+
+
+================================================================================
+    END
+================================================================================
+)
