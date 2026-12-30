@@ -9,7 +9,35 @@ k = 3
 from collections import defaultdict
 from typing import List
 
-# Approach: Prefix sum + hash map
+# Approach 1: Brute force
+# Try every start, and grow the subarray to the right one number at a time.
+#
+# Visual: nums = [1, 2, 3], k = 3
+#   start=0   [1] 2  3     sum 1   no
+#             [1  2] 3     sum 3   yes
+#             [1  2  3]    sum 6   no
+#   start=1    1 [2] 3     sum 2   no
+#              1 [2  3]    sum 5   no
+#   start=2    1  2 [3]    sum 3   yes      count 2
+#
+# Do not stop at a match: a longer subarray can also have sum k, because of
+# zeros and negative numbers.
+# Time: O(n^2), Space: O(1)
+def getKBrute(nums, k):
+    count = 0
+    for start in range(len(nums)):
+        total = 0
+        for end in range(start, len(nums)):
+            total += nums[end]
+            if total == k:
+                count += 1
+    return count
+
+
+# From brute force to optimal: instead of trying every start, ask the map
+# "how many older prefixes give me sum k?"
+
+# Approach 2 (optimal): Prefix sum + hash map
 # prefix_sum = sum of everything from the start up to the current number.
 #
 # Visual: a subarray sum is one prefix sum minus an older one
@@ -60,34 +88,6 @@ def getK(nums , k ):
 #  3       6             3             1         2    {0:1, 1:1, 3:1, 6:1}
 
 
-# Debug helper: same logic as getK, but prints every step.
-def debugGetK(nums, k):
-    seen = defaultdict(int)
-    seen[0] = 1
-    count = 0
-    prefix_sum = 0
-    print(f"nums = {nums}, k = {k}, seen = {dict(seen)}")
-
-    for i, num in enumerate(nums):
-        prefix_sum += num
-        need = prefix_sum - k
-        found = seen.get(need, 0)
-        count += found
-        print(f"i={i}  num={num}  prefix_sum={prefix_sum}  need={need}"
-              f"  found={found}  count={count}")
-
-        # Show the subarrays ending at i that have sum k.
-        for start in range(i + 1):
-            if sum(nums[start:i + 1]) == k:
-                print(f"    match: nums[{start}..{i}] = {nums[start:i + 1]}")
-
-        seen[prefix_sum] += 1
-        print(f"    seen={dict(seen)}")
-
-    print(f"Answer: {count}")
-    return count
-
-
 # Quick revision
 # 1. Subarray sum = current prefix - older prefix.
 # 2. Look for prefix_sum - k in the map.
@@ -96,8 +96,5 @@ def debugGetK(nums, k):
 # 5. The map stores counts, because we count subarrays. For the longest
 #    subarray with sum k, store the first index of each prefix instead.
 
-print(getK(nums , k))  # 2
-
-# Uncomment to see every step:
-# debugGetK(nums, k)
-# debugGetK([1, -1, 1], 1)  # 3: prefix 0 is seen twice, so counts matter
+print(getKBrute(nums, k))  # 2
+print(getK(nums , k))      # 2

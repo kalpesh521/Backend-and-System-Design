@@ -6,6 +6,12 @@
 s = "abcabcbb"
 
 
+# Visual: brute force restarts from every letter ("abcabcbb")
+#  [a b c]a b c b b      start 0: stops at the second a, length 3
+#   a[b c a]b c b b      start 1: stops at the second b, length 3
+#   a b[c a b]c b b      start 2: stops at the second c, length 3
+#   ... the later starts are never longer than 3
+
 # Approach 1: Brute force
 # From every start, extend right until a character repeats.
 # Time: O(n^2), Space: O(k), where k = number of different characters
@@ -23,6 +29,18 @@ def lengthSubstringBruteForce(s):
 
     return max_len
 
+
+# Visual: left jumps past the repeat
+#  [a b c]a b c b b      no repeat, length 3
+#   ^     ^
+#   |     a enters, but a is already in the window at index 0
+#   left jumps to 0 + 1 = 1
+#   a[b c a]b c b b      no repeat again, length 3
+#
+# Visual: why max() is needed ("abba", last step)
+#   a b[b]a              left = 2, and mp['a'] = 0 is outside the window
+#   a b[b a]             with max(): left stays 2, length 2 (correct)
+#   a[b b a]             without max(): left goes back to 1, b repeats (wrong)
 
 # Approach 2: Sliding window + hash map
 # Brute force re-checks the same characters for every start.

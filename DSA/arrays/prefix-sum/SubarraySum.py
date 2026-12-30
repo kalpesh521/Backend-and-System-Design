@@ -98,63 +98,6 @@ def subarraySum(nums , k):
 #   overwrite with 0:        |----|   length 1, False (wrong)
 
 
-# Debug helper for brute force: prints every subarray it tries.
-# [ ] marks the current subarray.
-def debugSubarraySumBrute(nums, k):
-    print(f"nums = {nums}, k = {k}")
-
-    for start in range(len(nums)):
-        total = nums[start]
-        for end in range(start + 1, len(nums)):
-            total += nums[end]
-            picture = " ".join(("[" if j == start else "") + str(n)
-                               + ("]" if j == end else "")
-                               for j, n in enumerate(nums))
-            print(f"{picture}  start={start}  end={end}  total={total}"
-                  f"  remainder={total % k}")
-            if total % k == 0:
-                print("Answer: True")
-                return True
-
-    print("Answer: False")
-    return False
-
-
-# Debug helper: same logic as subarraySum, but prints every step.
-# [ ] marks the current number.
-def debugSubarraySum(nums, k):
-    remainder_map = {0: -1}
-    prefix_sum = 0
-    print(f"nums = {nums}, k = {k}, map = {remainder_map}")
-
-    for i in range(len(nums)):
-        prefix_sum += nums[i]
-        remainder = prefix_sum % k
-        picture = " ".join(f"[{n}]" if j == i else str(n)
-                           for j, n in enumerate(nums))
-        print(f"{picture}  i={i}  prefix_sum={prefix_sum}"
-              f"  remainder={remainder}")
-
-        if remainder in remainder_map:
-            first = remainder_map[remainder]
-            length = i - first
-            print(f"    seen at index {first}, length = {i} - ({first})"
-                  f" = {length}")
-            if length >= 2:
-                part = nums[first + 1:i + 1]
-                print(f"    match: nums[{first + 1}..{i}] = {part},"
-                      f" sum = {sum(part)}")
-                print("Answer: True")
-                return True
-            print("    too short, keep the old index")
-        else:
-            remainder_map[remainder] = i
-            print(f"    new remainder, map={remainder_map}")
-
-    print("Answer: False")
-    return False
-
-
 # Quick revision
 # 1. Same remainder twice = the part in between is a multiple of k.
 # 2. Start with {0: -1}.
@@ -165,10 +108,3 @@ def debugSubarraySum(nums, k):
 
 print(subarraySumBrute(nums, k))  # True
 print(subarraySum(nums , k ))  # True
-
-# Uncomment to see every step:
-# debugSubarraySumBrute([1, 2, 4], 6)
-# debugSubarraySum(nums, k)
-# debugSubarraySum([1, 2, 4], 6)  # True: [2, 4], needs new remainders saved
-# debugSubarraySum([6, 6], 6)     # True: needs the first index kept
-# debugSubarraySum([1, 6], 6)     # False: [6] alone is too short

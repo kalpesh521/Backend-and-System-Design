@@ -7,6 +7,13 @@ s = "aabac"
 k = 2
 
 
+# Visual: brute force restarts from every letter ("aabac", k = 2)
+#  [a a b a]c      start 0: c would be the 3rd unique, length 4
+#   a[a b a]c      start 1: c would be the 3rd unique, length 3
+#   a a[b a]c      start 2: c would be the 3rd unique, length 2
+#   a a b[a c]     start 3: end of string, length 2
+#   a a b a[c]     start 4: only 1 unique, does not count
+
 # Approach 1: Brute force
 # From every start, extend right until there are more than k unique characters.
 # Time: O(n^2), Space: O(k)
@@ -25,6 +32,13 @@ def LongestStingKBruteForce(s):
 
     return max_len
 
+
+# Visual: grow on the right, shrink from the left ("aabac", k = 2)
+#  [a a b a]c      2 unique, length 4 (best)
+#  [a a b a c]     c enters: 3 unique, too many, so shrink
+#   a[a b a c]     remove a: still 3 unique (a, b, c)
+#   a a[b a c]     remove a: still 3 unique (one a is left)
+#   a a b[a c]     remove b: 2 unique, valid again, length 2
 
 # Approach 2: Sliding window + frequency map
 # Grow the window with right. When it has too many unique characters,
